@@ -5,9 +5,6 @@
  */
 package io.mosip.certify.services;
 
-import com.jayway.jsonpath.Configuration;
-import com.jayway.jsonpath.JsonPath;
-import com.jayway.jsonpath.Option;
 import foundation.identity.jsonld.JsonLDObject;
 import io.mosip.certify.api.dto.VCRequestDto;
 import io.mosip.certify.api.dto.VCResult;
@@ -17,7 +14,6 @@ import io.mosip.certify.api.spi.DataProviderPlugin;
 import io.mosip.certify.api.util.Action;
 import io.mosip.certify.api.util.ActionStatus;
 import io.mosip.certify.api.util.AuditHelper;
-import io.mosip.certify.config.IndexedAttributesConfig;
 import io.mosip.certify.core.constants.Constants;
 import io.mosip.certify.core.constants.ErrorConstants;
 import io.mosip.certify.core.constants.SignatureAlg;
@@ -34,20 +30,14 @@ import io.mosip.certify.core.spi.VCIssuanceService;
 import io.mosip.certify.core.util.SecurityHelperService;
 import io.mosip.certify.credential.Credential;
 import io.mosip.certify.credential.CredentialFactory;
-import io.mosip.certify.entity.Ledger;
-import io.mosip.certify.entity.StatusListCredential;
 import io.mosip.certify.enums.CredentialFormat;
 import io.mosip.certify.proof.ProofValidator;
 import io.mosip.certify.proof.ProofValidatorFactory;
-import io.mosip.certify.repository.CredentialStatusTransactionRepository;
-import io.mosip.certify.repository.LedgerRepository;
-import io.mosip.certify.repository.StatusListCredentialRepository;
 import io.mosip.certify.utils.CredentialUtils;
 import io.mosip.certify.utils.DIDDocumentUtil;
 import io.mosip.certify.utils.VCIssuanceUtil;
 import io.mosip.certify.validators.CredentialRequestValidator;
 import io.mosip.certify.vcformatters.VCFormatter;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
@@ -57,7 +47,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import java.time.OffsetDateTime;
 import java.util.*;
 
 import static io.mosip.certify.utils.VCIssuanceUtil.getScopeCredentialMapping;
@@ -128,6 +117,7 @@ public class CertifyIssuanceServiceImpl implements VCIssuanceService {
 
     @Override
     public CredentialResponse getCredential(CredentialRequest credentialRequest) {
+        log.info(" ************* 242 ******************** getCredential: {}", credentialRequest);
         // 1. Credential Request validation
         boolean isValidCredentialRequest = CredentialRequestValidator.isValid(credentialRequest);
         if(!isValidCredentialRequest) {
@@ -161,9 +151,18 @@ public class CertifyIssuanceServiceImpl implements VCIssuanceService {
             throw new CertifyException(ErrorConstants.INVALID_PROOF);
         }
 
+
+        log.info(" ************* 242 ******************** credentialMetadata: {}", credentialMetadata);
+        log.info(" ************* 242 ******************** credentialRequest.getProof(): {}", credentialRequest.getProof());
+        log.info(" ************* 242 ******************** proofValidator.getKeyMaterial(credentialRequest.getProof()): {}",
+        proofValidator.getKeyMaterial(credentialRequest.getProof()));
+
+
         // 4. Get VC from configured plugin implementation
         VCResult<?> vcResult = getVerifiableCredential(credentialRequest, credentialMetadata,
                 proofValidator.getKeyMaterial(credentialRequest.getProof()));
+
+        log.info(" ************* 242 ******************** vcResult: {}", vcResult);
 
         auditWrapper.logAudit(Action.VC_ISSUANCE, ActionStatus.SUCCESS,
                 AuditHelper.buildAuditDto(parsedAccessToken.getAccessTokenHash(), "accessTokenHash"), null);
@@ -177,9 +176,14 @@ public class CertifyIssuanceServiceImpl implements VCIssuanceService {
     }
 
     private VCResult<?> getVerifiableCredential(CredentialRequest credentialRequest, CredentialMetadata credentialMetadata,String holderId) {
+        log.info(" ************* 242 ******************** getVerifiableCredential: {}", credentialRequest);
+        log.info(" ************* 242 ******************** holderId: {}", holderId);
+        log.info(" ************* 242 ******************** parsedAccessToken.getAccessTokenHash(): {}", parsedAccessToken.getAccessTokenHash());
         parsedAccessToken.getClaims().put("accessTokenHash", parsedAccessToken.getAccessTokenHash());
         VCRequestDto vcRequestDto = new VCRequestDto();
         vcRequestDto.setFormat(credentialRequest.getFormat());
+
+        log.info(" ************* 242 ******************** credentialRequest.getFormat(): {}", credentialRequest.getFormat());
 
         switch (credentialRequest.getFormat()) {
             case "ldp_vc" :
@@ -190,7 +194,18 @@ public class CertifyIssuanceServiceImpl implements VCIssuanceService {
                 validateLdpVcFormatRequest(credentialRequest, credentialMetadata);
                 try {
                     // TODO(multitenancy): later decide which plugin out of n plugins is the correct one
+
+                    log.info("************* 242 ******************** AccessToken Claims = {}", parsedAccessToken.getClaims());
+
+                    log.info("************* 242 ******************** dataProviderPlugin = {}", dataProviderPlugin);
+
+                    log.info(" ************* 242 ******************** vcRequestDto: {}", vcRequestDto);
+
+
                     JSONObject jsonObject = dataProviderPlugin.fetchData(parsedAccessToken.getClaims());
+
+                    log.info("************* 242 ********************jsonObject = {}", jsonObject);
+
                     Map<String, Object> templateParams = new HashMap<>();
                     String templateName = CredentialUtils.getTemplateName(vcRequestDto);
                     templateParams.put(Constants.TEMPLATE_NAME, templateName);
@@ -210,8 +225,10 @@ public class CertifyIssuanceServiceImpl implements VCIssuanceService {
                     jsonObject.remove(VCDM2Constants.CREDENTIAL_STATUS);
                     return cred.addProof(unsignedCredential,"", vcFormatter.getProofAlgorithm(templateName), vcFormatter.getAppID(templateName), vcFormatter.getRefID(templateName),vcFormatter.getDidUrl(templateName), vcFormatter.getSignatureCryptoSuite(templateName));
                 } catch(DataProviderExchangeException e) {
+                    log.error("************* 242 ******************** DataProviderExchangeException", e);
                     throw new CertifyException(e.getErrorCode());
                 } catch (JSONException e) {
+                    log.error("************* 242 ******************** JSONException", e);
                     log.error(e.getMessage(), e);
                     throw new CertifyException(ErrorConstants.UNKNOWN_ERROR);
                 }

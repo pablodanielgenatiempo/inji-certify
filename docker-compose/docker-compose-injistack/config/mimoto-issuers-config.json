@@ -1,56 +1,31 @@
 {
   "issuers": [
     {
-      "credential_issuer": "Farmer",
-      "issuer_id": "Farmer",
+      "credential_issuer": "dni-argentino",
+      "credential_issuer_host": "http://certify-nginx:80",
+      "issuer_id": "dni-argentino",
       "protocol": "OpenId4VCI",
       "display": [
         {
-          "name": "Agriculture Department",
+          "name": "Dni Argentino",
           "logo": {
-            "url": "https://mosip.github.io/inji-config/logos/agro-vertias-logo.png",
-            "alt_text": "agri-logo"
+            "url": "https://www.ele-ve.com.ar/IMG/arton118986.png",
+            "alt_text": "dni-logo"
           },
-          "title": "Agriculture Department",
-          "description": "Download Farmers Credentials",
+          "title": "Dni Argentino",
+          "description": "Descargar DNI",
           "language": "en"
         }
       ],
       "client_id": "wallet-demo",
-      "redirect_uri": "io.mosip.residentapp.inji://oauthredirect",
-      "token_endpoint": "http://localhost:8099/v1/mimoto/get-token/Farmer",
+      "redirect_uri": "http://localhost:3001/redirect",
+      "token_endpoint": "http://localhost:8099/v1/mimoto/get-token/dni-argentino",
       "authorization_audience": "https://esignet-mock.collab.mosip.net/v1/esignet/oauth/v2/token",
       "proxy_token_endpoint": "https://esignet-mock.collab.mosip.net/v1/esignet/oauth/v2/token",
       "client_alias": "wallet-demo-client",
       "qr_code_type": "EmbeddedVC",
       "enabled": "true",
-      "wellknown_endpoint": "http://certify-nginx:80/.well-known/openid-credential-issuer"
-    },
-    {
-      "issuer_id": "MockMdl",
-      "credential_issuer": "MockMdl",
-      "protocol": "OpenId4VCI",
-      "display": [
-        {
-          "name": "Transport Department",
-          "logo": {
-            "url": "https://api.collab.mosip.net/inji/mosip-logo.png",
-            "alt_text": "mosip-logo"
-          },
-          "title": "Transport Department",
-          "description": "Download Mobile Driving License",
-          "language": "en"
-        }
-      ],
-      "client_id": "wallet-demo",
-      "redirect_uri": "io.mosip.residentapp.inji://oauthredirect",
-      "token_endpoint": "http://localhost:8099/v1/mimoto/get-token/MockMdl",
-      "authorization_audience": "https://esignet-mock.collab.mosip.net/v1/esignet/oauth/v2/token",
-      "proxy_token_endpoint": "https://esignet-mock.collab.mosip.net/v1/esignet/oauth/v2/token",
-      "client_alias": "wallet-demo-client",
-      "qr_code_type": "EmbeddedVC",
-      "enabled": "true",
-      "wellknown_endpoint": "http://certify-nginx:80/.well-known/openid-credential-issuer"
-    }    
+      "wellknown_endpoint": "http://certify-nginx:80/v1/certify/issuance"
+    }   
   ]
 }

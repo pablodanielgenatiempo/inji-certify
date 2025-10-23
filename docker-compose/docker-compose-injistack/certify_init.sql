@@ -142,65 +142,6 @@ CREATE UNIQUE INDEX idx_credential_config_doctype_unique
 ON certify.credential_config(doctype, credential_format)
 WHERE doctype IS NOT NULL and doctype <> '';
 
-INSERT INTO certify.credential_config (
-    credential_config_key_id,
-    config_id,
-    status,
-    vc_template,
-    doctype,
-    sd_jwt_vct,
-    context,
-    credential_type,
-    credential_format,
-    did_url,
-    key_manager_app_id,
-    key_manager_ref_id,
-    signature_algo,
-    signature_crypto_suite,
-    sd_claim,
-    display,
-    display_order,
-    scope,
-    cryptographic_binding_methods_supported,
-    credential_signing_alg_values_supported,
-    proof_types_supported,
-    credential_subject,
-    mso_mdoc_claims,
-    plugin_configurations,
-    credential_status_purpose,
-    cr_dtimes,
-    upd_dtimes
-)
-VALUES (
-    'FarmerCredential',
-    gen_random_uuid()::VARCHAR(255),  -- generating a unique config_id
-    'active',  -- assuming an active status
-    'ewogICAgICAgICAgIkBjb250ZXh0IjogWwogICAgICAgICAgICAgICJodHRwczovL3d3dy53My5vcmcvMjAxOC9jcmVkZW50aWFscy92MSIsCiAgICAgICAgICAgICAgImh0dHBzOi8vcGl5dXNoNzAzNC5naXRodWIuaW8vbXktZmlsZXMvZmFybWVyLmpzb24iLAogICAgICAgICAgICAgICJodHRwczovL3czaWQub3JnL3NlY3VyaXR5L3N1aXRlcy9lZDI1NTE5LTIwMjAvdjEiCiAgICAgICAgICBdLAogICAgICAgICAgImlzc3VlciI6ICIke19pc3N1ZXJ9IiwKICAgICAgICAgICJ0eXBlIjogWwogICAgICAgICAgICAgICJWZXJpZmlhYmxlQ3JlZGVudGlhbCIsCiAgICAgICAgICAgICAgIkZhcm1lckNyZWRlbnRpYWwiCiAgICAgICAgICBdLAogICAgICAgICAgImlzc3VhbmNlRGF0ZSI6ICIke3ZhbGlkRnJvbX0iLAogICAgICAgICAgImV4cGlyYXRpb25EYXRlIjogIiR7dmFsaWRVbnRpbH0iLAogICAgICAgICAgImNyZWRlbnRpYWxTdWJqZWN0IjogewogICAgICAgICAgICAgICJpZCI6ICIke19ob2xkZXJJZH0iLAogICAgICAgICAgICAgICJmdWxsTmFtZSI6ICIke2Z1bGxOYW1lfSIsCiAgICAgICAgICAgICAgIm1vYmlsZU51bWJlciI6ICIke21vYmlsZU51bWJlcn0iLAogICAgICAgICAgICAgICJkYXRlT2ZCaXJ0aCI6ICIke2RhdGVPZkJpcnRofSIsCiAgICAgICAgICAgICAgImdlbmRlciI6ICIke2dlbmRlcn0iLAogICAgICAgICAgICAgICJzdGF0ZSI6ICIke3N0YXRlfSIsCiAgICAgICAgICAgICAgImRpc3RyaWN0IjogIiR7ZGlzdHJpY3R9IiwKICAgICAgICAgICAgICAidmlsbGFnZU9yVG93biI6ICIke3ZpbGxhZ2VPclRvd259IiwKICAgICAgICAgICAgICAicG9zdGFsQ29kZSI6ICIke3Bvc3RhbENvZGV9IiwKICAgICAgICAgICAgICAibGFuZEFyZWEiOiAiJHtsYW5kQXJlYX0iLAogICAgICAgICAgICAgICJsYW5kT3duZXJzaGlwVHlwZSI6ICIke2xhbmRPd25lcnNoaXBUeXBlfSIsCiAgICAgICAgICAgICAgInByaW1hcnlDcm9wVHlwZSI6ICIke3ByaW1hcnlDcm9wVHlwZX0iLAogICAgICAgICAgICAgICJzZWNvbmRhcnlDcm9wVHlwZSI6ICIke3NlY29uZGFyeUNyb3BUeXBlfSIsCiAgICAgICAgICAgICAgImZhY2UiOiAiJHtmYWNlfSIsCiAgICAgICAgICAgICAgImZhcm1lcklEIjogIiR7ZmFybWVySUR9IgogICAgICAgICAgfQogICAgIH0=',  -- the VC template from the JSON
-    NULL,  -- doctype from JSON
-    NULL,  -- vct for SD-JWT VC
-    'https://www.w3.org/2018/credentials/v1',  -- context as comma-separated string
-    'FarmerCredential,VerifiableCredential',  -- credential_type as comma-separated string
-    'ldp_vc',  -- credential_format
-    'did:web:mosip.github.io:inji-config:vc-local-ed25519',  -- did_url
-    'CERTIFY_VC_SIGN_ED25519',  -- key_manager_app_id
-    'ED25519_SIGN',  -- key_manager_ref_id (optional)
-    'EdDSA',  -- signature_algo (optional)
-    'Ed25519Signature2020',  -- signature_crypto_suite
-    NULL,  -- sd_claim (optional)
-    '[{"name": "Farmer Verifiable Credential", "locale": "en", "logo": {"url": "https://mosip.github.io/inji-config/logos/agro-vertias-logo.png", "alt_text": "Farmer Credential Logo"}, "background_color": "#12107c", "text_color": "#FFFFFF", "background_image": { "uri": "https://mosip.github.io/inji-config/logos/agro-vertias-logo.png" }}]'::JSONB,  -- display
-    ARRAY['fullName', 'mobileNumber', 'dateOfBirth', 'gender', 'state', 'district', 'villageOrTown', 'postalCode', 'landArea', 'landOwnershipType', 'primaryCropType', 'secondaryCropType', 'farmerID'],  -- display_order
-    'mock_identity_vc_ldp',  -- scope
-    ARRAY['did:jwk'],  -- cryptographic_binding_methods_supported
-    ARRAY['Ed25519Signature2020'],  -- credential_signing_alg_values_supported
-    '{"jwt": {"proof_signing_alg_values_supported": ["RS256", "ES256"]}}'::JSONB,  -- proof_types_supported
-    '{"fullName": {"display": [{"name": "Full Name", "locale": "en"}]}, "phone": {"display": [{"name": "Phone Number", "locale": "en"}]}, "dateOfBirth": {"display": [{"name": "Date of Birth", "locale": "en"}]}, "gender": {"display": [{"name": "Gender", "locale": "en"}]}}'::JSONB,  -- credential_subject
-    NULL,  -- claims (optional)
-    '[{"mosip.certify.mock.data-provider.csv.identifier-column": "id", "mosip.certify.mock.data-provider.csv.data-columns": "id,fullName,mobileNumber,dateOfBirth,gender,state,district,villageOrTown,postalCode,landArea,landOwnershipType,primaryCropType,secondaryCropType,face,farmerID", "mosip.certify.mock.data-provider.csv-registry-uri": "/home/mosip/config/farmer_identity_data.csv"}]'::JSONB,  -- plugin_configurations
-    ARRAY['revocation'],  -- credential_status_purpose
-    NOW(),  -- cr_dtimes
-    NULL  -- upd_dtimes (optional)
-);
-
 INSERT INTO certify.key_policy_def(APP_ID,KEY_VALIDITY_DURATION,PRE_EXPIRE_DAYS,ACCESS_ALLOWED,IS_ACTIVE,CR_BY,CR_DTIMES) VALUES('ROOT', 2920, 1125, 'NA', true, 'mosipadmin', now());
 INSERT INTO certify.key_policy_def(APP_ID,KEY_VALIDITY_DURATION,PRE_EXPIRE_DAYS,ACCESS_ALLOWED,IS_ACTIVE,CR_BY,CR_DTIMES) VALUES('CERTIFY_SERVICE', 1095, 60, 'NA', true, 'mosipadmin', now());
 INSERT INTO certify.key_policy_def(APP_ID,KEY_VALIDITY_DURATION,PRE_EXPIRE_DAYS,ACCESS_ALLOWED,IS_ACTIVE,CR_BY,CR_DTIMES) VALUES('CERTIFY_PARTNER', 1095, 60, 'NA', true, 'mosipadmin', now());
@@ -318,3 +259,28 @@ CREATE INDEX IF NOT EXISTS idx_sla_status_list_credential_id ON certify.status_l
 CREATE INDEX IF NOT EXISTS idx_sla_is_assigned ON certify.status_list_available_indices(is_assigned);
 CREATE INDEX IF NOT EXISTS idx_sla_list_index ON certify.status_list_available_indices(list_index);
 CREATE INDEX IF NOT EXISTS idx_sla_cr_dtimes ON certify.status_list_available_indices(cr_dtimes);
+
+CREATE TABLE certify.dni_argentino (
+    id CHAR(10) PRIMARY KEY,
+    document_number CHAR(10),            -- número de documento, ahora PK
+    application_number BIGINT NOT NULL UNIQUE,       -- número de trámite
+    issue_copy CHAR(1),                              -- ejemplar (A, B, C...)
+    last_name VARCHAR(100) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    gender CHAR(1) CHECK (gender IN ('M', 'F', 'X')), -- RENAPER standard
+    birth_date VARCHAR(255) NOT NULL,
+    issue_date VARCHAR(255),
+    expiration_date VARCHAR(255)
+);
+
+-- Insertamos los registros
+INSERT INTO certify.dni_argentino
+(id, document_number, application_number, issue_copy, last_name, first_name, gender, birth_date, issue_date, expiration_date)
+VALUES
+('8267411578', '8267411578', 8267411578, 'A', 'Gonzalez', 'Maria', 'F', '1985-03-12', '2027-10-16', '2029-10-16'),
+('2154189532', '2154189532', 2154189532, 'A', 'Gonzalez', 'Maria', 'F', '1985-03-12', '2027-10-16', '2029-10-16');
+
+INSERT INTO certify.credential_config
+(credential_config_key_id, config_id, status, vc_template, doctype, sd_jwt_vct, context, credential_type, credential_format, did_url, key_manager_app_id, key_manager_ref_id, signature_algo, signature_crypto_suite, sd_claim, display, display_order, "scope", cryptographic_binding_methods_supported, credential_signing_alg_values_supported, proof_types_supported, credential_subject, sd_jwt_claims, mso_mdoc_claims, plugin_configurations, credential_status_purpose, cr_dtimes, upd_dtimes)
+VALUES('DniArgentinoCredential', '8586e15f-51f2-4240-856a-c34507ed54c0', 'active', 'ewogICAgIkBjb250ZXh0IjogWwogICAgICAgICJodHRwczovL3d3dy53My5vcmcvMjAxOC9jcmVkZW50aWFscy92MSIsCiAgICAgICAgImh0dHBzOi8vcGFibG9kYW5pZWxnZW5hdGllbXBvLmdpdGh1Yi5pby9ESUQvZ2VuYXRpZW1wby9EbmlBcmdlbnRpbm9DcmVkZW50aWFsLmpzb24iLAogICAgICAgICJodHRwczovL3czaWQub3JnL3NlY3VyaXR5L3N1aXRlcy9lZDI1NTE5LTIwMjAvdjEiCiAgICBdLAogICAgInR5cGUiOiBbCiAgICAgICAgIlZlcmlmaWFibGVDcmVkZW50aWFsIiwKICAgICAgICAiRG5pQXJnZW50aW5vQ3JlZGVudGlhbCIKICAgIF0sCiAgICAiaXNzdWVyIjogIiR7X2lzc3Vlcn0iLAogICAgImlzc3VhbmNlRGF0ZSI6ICIke3ZhbGlkRnJvbX0iLAogICAgImV4cGlyYXRpb25EYXRlIjogIiR7dmFsaWRVbnRpbH0iLAogICAgInZhbGlkRnJvbSI6ICIke3ZhbGlkRnJvbX0iLAogICAgInZhbGlkVW50aWwiOiAiJHt2YWxpZFVudGlsfSIsCiAgICAiY3JlZGVudGlhbFN1YmplY3QiOiB7CiAgICAgICAgImRvY3VtZW50X251bWJlciI6ICIke2RvY3VtZW50X251bWJlcn0iLAogICAgICAgICJhcHBsaWNhdGlvbl9udW1iZXIiOiAiJHthcHBsaWNhdGlvbl9udW1iZXJ9IiwKICAgICAgICAiaXNzdWVfY29weSI6ICIke2lzc3VlX2NvcHl9IiwKICAgICAgICAibGFzdF9uYW1lIjogIiR7bGFzdF9uYW1lfSIsCiAgICAgICAgImZpcnN0X25hbWUiOiAiJHtmaXJzdF9uYW1lfSIsCiAgICAgICAgImdlbmRlciI6ICIke2dlbmRlcn0iLAogICAgICAgICJiaXJ0aF9kYXRlIjogIiR7YmlydGhfZGF0ZX0iLAogICAgICAgICJpc3N1ZV9kYXRlIjogIiR7aXNzdWVfZGF0ZX0iLAogICAgICAgICJleHBpcmF0aW9uX2RhdGUiOiAiJHtleHBpcmF0aW9uX2RhdGV9IgogICAgfQp9
+', NULL, NULL, 'https://www.w3.org/2018/credentials/v1', 'DniArgentinoCredential,VerifiableCredential', 'ldp_vc', 'did:web:pablodanielgenatiempo.github.io:DID:genatiempo', 'CERTIFY_VC_SIGN_ED25519', 'ED25519_SIGN', 'EdDSA', 'Ed25519Signature2020', NULL, '[{"logo": {"url": "https://www.argentina.gob.ar/sites/default/files/dni_digital_destacado_home_0.png", "alt_text": "INTRANT Logo"}, "name": "Dni Argentino", "locale": "en", "text_color": "#7C4616", "background_color": "#FDFAF9", "background_image": {"uri": "https://www.argentina.gob.ar/sites/default/files/dni_digital_destacado_home_0.png"}}]'::jsonb, '{ci,document_number,application_number,issue_copy,last_name,first_name,gender,birth_date,issue_date,expiration_date}', 'land_statement_vc_ldp', '{did:jwk,did:key}', '{Ed25519Signature2020}', '{"jwt": {"proof_signing_alg_values_supported": ["RS256", "PS256", "ES256", "Ed25519"]}}'::jsonb, '{"ci": {"display": [{"name": "Documento", "locale": "en"}]}, "gender": {"display": [{"name": "Genero", "locale": "en"}]}, "last_name": {"display": [{"name": "Apellido", "locale": "en"}]}, "birth_date": {"display": [{"name": "Fecha de Nacimiento", "locale": "en"}]}, "first_name": {"display": [{"name": "Nombre", "locale": "en"}]}, "issue_copy": {"display": [{"name": "Ejemplar", "locale": "en"}]}, "issue_date": {"display": [{"name": "Fecha emision", "locale": "en"}]}, "document_number": {"display": [{"name": "Numnero de documento", "locale": "en"}]}, "expiration_date": {"display": [{"name": "Fecha expiracion", "locale": "en"}]}, "application_number": {"display": [{"name": "Numero de tramite", "locale": "en"}]}}'::jsonb, NULL, NULL, NULL, '{revocation}', '2025-10-06 13:38:13.434', NULL);
