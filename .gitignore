@@ -33,3 +33,4 @@ helm/*/charts/
 docker-compose/**/data/
 docker-compose/**/logs/
 .DS_Store
+docker-compose/docker-compose-sunbird/keys.txt
